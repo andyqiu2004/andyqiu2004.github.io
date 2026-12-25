@@ -1,7 +1,7 @@
 const navToggle = document.querySelector('.nav-toggle');
 const siteNav = document.querySelector('.site-nav');
 const navLinks = [...document.querySelectorAll('.site-nav a')];
-const sections = [...document.querySelectorAll('main section[id]')];
+const sections = navLinks.map(link => document.querySelector(link.hash));
 
 function closeNavigation() {
   if (!navToggle || !siteNav) return;
@@ -16,35 +16,40 @@ if (navToggle && siteNav) {
     siteNav.classList.toggle('open', !isOpen);
   });
 
-  navLinks.forEach((link) => link.addEventListener('click', closeNavigation));
+  document.querySelectorAll('.topbar a').forEach((link) => {
+    link.addEventListener('click', closeNavigation);
+  });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeNavigation();
+    if (event.key === 'Escape' && siteNav.classList.contains('open')) {
+      closeNavigation();
+      navToggle.focus();
+    }
   });
 }
 
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visibleEntry = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-      if (!visibleEntry) return;
-
-      navLinks.forEach((link) => {
-        const targetId = link.getAttribute('href').slice(1);
-        link.classList.toggle('active', targetId === visibleEntry.target.id);
-      });
-    },
-    {
-      rootMargin: '-22% 0px -62% 0px',
-      threshold: [0, 0.15, 0.5]
+function updateNavigation() {
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+  const next = sections.findIndex(section => section.getBoundingClientRect().top > 90);
+  let active = next === -1 ? navLinks.at(-1) : navLinks[Math.max(0, next - 1)];
+  // Several sections can share the final scroll position on tall screens.
+  if (atBottom) {
+    const target = sections.findIndex(section => '#' + section.id === location.hash && section.getBoundingClientRect().top >= 0);
+    active = target === -1 ? navLinks.at(-1) : navLinks[target];
+  }
+  for (const link of navLinks) {
+    if (link === active) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
     }
-  );
-
-  sections.forEach((section) => observer.observe(section));
+  }
 }
+
+window.addEventListener('scroll', updateNavigation, { passive: true });
+window.addEventListener('resize', updateNavigation);
+window.addEventListener('hashchange', updateNavigation);
+updateNavigation();
 
 const year = document.querySelector('#current-year');
 if (year) year.textContent = new Date().getFullYear();
