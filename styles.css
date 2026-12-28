@@ -107,7 +107,7 @@ a:hover { color: #102e5d; }
 
 .profile__photo-frame {
   width: min(100%, 175px);
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1.15;
   overflow: hidden;
   border: 5px solid white;
   outline: 1px solid var(--line);
@@ -119,7 +119,7 @@ a:hover { color: #102e5d; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 27%;
+  object-position: center 45%;
 }
 
 .profile h1,
